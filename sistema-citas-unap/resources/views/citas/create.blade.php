@@ -1,134 +1,284 @@
+
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
 
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Solicitar cita médica</h4>
-                </div>
+<style>
+    .cita-page {
+        background: #f3f6fb;
+        min-height: 85vh;
+        padding: 40px 15px;
+    }
 
-                <div class="card-body">
+    .cita-card {
+        max-width: 950px;
+        margin: auto;
+        background: #fff;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(20, 45, 90, .08);
+    }
 
-                    <p class="text-muted">
-                        Completa el siguiente formulario para registrar
-                        tu solicitud de atención médica.
-                    </p>
+    .cita-header {
+        background: linear-gradient(120deg, #123b70, #2563a6);
+        color: white;
+        padding: 30px 35px;
+    }
 
-                    <form action="{{ route('citas.store') }}" method="POST">
-                        @csrf
+    .cita-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
 
-                        <!-- Especialidad -->
-                        <div class="mb-3">
-                            <label for="especialidad" class="form-label">
-                                Especialidad médica
-                            </label>
+    .cita-header p {
+        margin: 0;
+        color: #dceaff;
+        font-size: 14px;
+    }
 
-                            <select
-                                class="form-select @error('especialidad') is-invalid @enderror"
-                                id="especialidad"
-                                name="especialidad"
-                                required
-                            >
-                                <option value="Medicina General" {{ old('especialidad') == 'Medicina General' ? 'selected' : '' }}>Medicina General</option>
-                                <option value="Odontología" {{ old('especialidad') == 'Odontología' ? 'selected' : '' }}>Odontología</option>
-                                <option value="Psicología" {{ old('especialidad') == 'Psicología' ? 'selected' : '' }}>Psicología</option>
-                                <option value="Obstetricia" {{ old('especialidad') == 'Obstetricia' ? 'selected' : '' }}>Obstetricia</option>
-                            </select>
+    .cita-body {
+        padding: 35px;
+    }
 
-                            @error('especialidad')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
+    .seccion-titulo {
+        color: #193b64;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 22px;
+    }
 
-                        <!-- Fecha -->
-                        <div class="mb-3">
-                            <label for="fecha" class="form-label">
-                                Fecha de atención
-                            </label>
+    .campo-cita {
+        margin-bottom: 22px;
+    }
 
-                            <input
-                                type="date"
-                                class="form-control @error('fecha') is-invalid @enderror"
-                                id="fecha"
-                                name="fecha"
-                                min="{{ date('Y-m-d') }}"
-                                value="{{ old('fecha') }}"
-                                required
-                            >
+    .campo-cita label {
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
 
-                            @error('fecha')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
+    .campo-cita .form-control,
+    .campo-cita .form-select {
+        min-height: 48px;
+        border: 1px solid #dce3ed;
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 14px;
+        background-color: #fbfdff;
+    }
 
-                        <!-- Hora -->
-                        <div class="mb-3">
-                            <label for="hora" class="form-label">
-                                Hora de atención
-                            </label>
+    .campo-cita textarea.form-control {
+        min-height: 115px;
+        resize: vertical;
+    }
 
-                            <input
-                                type="time"
-                                class="form-control @error('hora') is-invalid @enderror"
-                                id="hora"
-                                name="hora"
-                                value="{{ old('hora') }}"
-                                required
-                            >
+    .campo-cita .form-control:focus,
+    .campo-cita .form-select:focus {
+        border-color: #3478c8;
+        box-shadow: 0 0 0 3px rgba(52, 120, 200, .12);
+    }
 
-                            @error('hora')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
+    .ayuda-cita {
+        color: #8492a6;
+        font-size: 12px;
+        margin-top: 6px;
+    }
 
-                        <!-- Motivo -->
-                        <div class="mb-3">
-                            <label for="motivo" class="form-label">
-                                Motivo de la consulta
-                            </label>
+    .cita-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid #edf0f5;
+        padding-top: 25px;
+        margin-top: 10px;
+    }
 
-                            <textarea
-                                class="form-control @error('motivo') is-invalid @enderror"
-                                id="motivo"
-                                name="motivo"
-                                rows="4"
-                                placeholder="Describe brevemente el motivo de tu consulta..."
-                                required
-                            >{{ old('motivo') }}</textarea>
+    .btn-cita {
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-size: 14px;
+        font-weight: 600;
+    }
 
-                            @error('motivo')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
+    .btn-enviar {
+        background: #2365ae;
+        border: none;
+        color: white;
+    }
 
-                        <!-- Botones -->
-                        <div class="d-flex justify-content-between">
-                            <a href="{{ route('home') }}"
-                               class="btn btn-secondary">
-                                Cancelar
-                            </a>
+    .btn-enviar:hover {
+        background: #174c88;
+        color: white;
+    }
 
-                            <button type="submit" class="btn btn-primary">
-                                Enviar solicitud
-                            </button>
-                        </div>
+    .cita-nota {
+        background: #eff6ff;
+        border: 1px solid #d8e9ff;
+        color: #315b8c;
+        padding: 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-bottom: 28px;
+    }
 
-                    </form>
-                </div>
+    @media (max-width: 576px) {
+        .cita-body {
+            padding: 22px;
+        }
+
+        .cita-header {
+            padding: 25px 22px;
+        }
+
+        .cita-footer .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="cita-page">
+    <div class="cita-card">
+
+        <div class="cita-header">
+            <h2>Solicitud de cita médica</h2>
+            <p>Servicio Médico Primario - Universidad Nacional del Altiplano</p>
+        </div>
+
+        <div class="cita-body">
+
+            <div class="cita-nota">
+                <strong>Información importante:</strong>
+                Complete los siguientes datos para solicitar una atención médica.
+                Revise la fecha y hora antes de enviar su solicitud.
             </div>
 
+            <h5 class="seccion-titulo">Datos de la atención médica</h5>
+
+            <form action="{{ route('citas.store') }}" method="POST">
+                @csrf
+
+                <div class="row">
+
+                    <div class="col-md-6 campo-cita">
+                        <label for="especialidad">Especialidad médica *</label>
+
+                        <select
+                            class="form-select @error('especialidad') is-invalid @enderror"
+                            id="especialidad"
+                            name="especialidad"
+                            required
+                        >
+                            <option value="">Seleccione una especialidad</option>
+
+                            <option value="Medicina General"
+                                {{ old('especialidad') == 'Medicina General' ? 'selected' : '' }}>
+                                Medicina General
+                            </option>
+
+                            <option value="Odontología"
+                                {{ old('especialidad') == 'Odontología' ? 'selected' : '' }}>
+                                Odontología
+                            </option>
+
+                            <option value="Psicología"
+                                {{ old('especialidad') == 'Psicología' ? 'selected' : '' }}>
+                                Psicología
+                            </option>
+
+                            <option value="Obstetricia"
+                                {{ old('especialidad') == 'Obstetricia' ? 'selected' : '' }}>
+                                Obstetricia
+                            </option>
+                        </select>
+
+                        @error('especialidad')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+
+                        <div class="ayuda-cita">Seleccione el área médica que necesita.</div>
+                    </div>
+
+                    <div class="col-md-6 campo-cita">
+                        <label for="fecha">Fecha de atención *</label>
+
+                        <input
+                            type="date"
+                            class="form-control @error('fecha') is-invalid @enderror"
+                            id="fecha"
+                            name="fecha"
+                            min="{{ date('Y-m-d') }}"
+                            value="{{ old('fecha') }}"
+                            required
+                        >
+
+                        @error('fecha')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+
+                        <div class="ayuda-cita">Elija una fecha disponible.</div>
+                    </div>
+
+                    <div class="col-md-6 campo-cita">
+                        <label for="hora">Hora de atención *</label>
+
+                        <input
+                            type="time"
+                            class="form-control @error('hora') is-invalid @enderror"
+                            id="hora"
+                            name="hora"
+                            value="{{ old('hora') }}"
+                            required
+                        >
+
+                        @error('hora')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+
+                        <div class="ayuda-cita">Indique la hora en la que solicita atención.</div>
+                    </div>
+
+                    <div class="col-12 campo-cita">
+                        <label for="motivo">Motivo de la consulta *</label>
+
+                        <textarea
+                            class="form-control @error('motivo') is-invalid @enderror"
+                            id="motivo"
+                            name="motivo"
+                            rows="4"
+                            placeholder="Describa brevemente el motivo de su consulta médica..."
+                            required
+                        >{{ old('motivo') }}</textarea>
+
+                        @error('motivo')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+
+                        <div class="ayuda-cita">Explique brevemente qué atención necesita.</div>
+                    </div>
+
+                </div>
+
+                <div class="cita-footer">
+
+                    <a href="{{ route('home') }}"
+                       class="btn btn-outline-secondary btn-cita">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-enviar btn-cita">
+                        Enviar solicitud de cita
+                    </button>
+
+                </div>
+
+            </form>
         </div>
     </div>
 </div>
+
 @endsection

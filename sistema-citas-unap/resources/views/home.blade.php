@@ -1,128 +1,364 @@
+
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-10">
 
-            @if(Auth::user()->role === 'estudiante' || !Auth::user()->role)
-                {{-- PANEL DEL ESTUDIANTE --}}
-                <div class="card shadow-sm">
-                    <div class="card-header bg-primary text-white">
-                        <h4 class="mb-0">Panel del Estudiante</h4>
-                    </div>
-                    <div class="card-body">
-                        <h5>¡Bienvenido, {{ Auth::user()->name }}!</h5>
-                        <p>
-                            Desde este panel puedes gestionar tus solicitudes de atención médica en el Servicio Médico Primario de la Universidad Nacional del Altiplano.
-                        </p>
-                        <hr>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <h5>Solicitar cita médica</h5>
-                                        <p>Registra una nueva solicitud de atención médica.</p>
-                                        <a href="{{ route('citas.create') }}" class="btn btn-primary">Solicitar cita</a>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <h5>Mis solicitudes</h5>
-                                        <p>Consulta las solicitudes de citas que has registrado.</p>
-                                        <a href="{{ route('citas.index') }}" class="btn btn-success">Ver solicitudes</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<style>
+    .dashboard-page {
+        background: #f1f5fb;
+        min-height: 85vh;
+        padding: 40px 15px;
+    }
 
-            @elseif(Auth::user()->role === 'medico')
-                {{-- PANEL DEL MÉDICO --}}
-                <div class="card shadow-sm">
-                    <div class="card-header bg-success text-white">
-                        <h4 class="mb-0">Panel del Personal Médico</h4>
-                    </div>
-                    <div class="card-body">
-                        <h5>Bienvenido(a), Dr(a). {{ Auth::user()->name }}</h5>
-                        <p>Gestiona tu agenda diaria de pacientes y el estado de las consultas programadas.</p>
-                        <hr>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <h5>Citas Programadas</h5>
-                                        <p>Revisa la lista de pacientes agendados y registra atención.</p>
-                                        <a href="{{ route('citas.index') }}" class="btn btn-success">Ver Agenda de Citas</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    .dashboard-container {
+        max-width: 1150px;
+        margin: auto;
+    }
 
-            @elseif(Auth::user()->role === 'administrativo')
-                {{-- PANEL DEL PERSONAL ADMINISTRATIVO --}}
-                <div class="card shadow-sm">
-                    <div class="card-header bg-info text-dark">
-                        <h4 class="mb-0">Panel Administrativo</h4>
-                    </div>
-                    <div class="card-body">
-                        <h5>Bienvenido(a), {{ Auth::user()->name }}</h5>
-                        <p>Administra la recepción, validación y programación de citas del Servicio Médico Primario.</p>
-                        <hr>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <h5>Gestión General de Citas</h5>
-                                        <p>Visualiza, confirma o reprograma las solicitudes de citas.</p>
-                                        <a href="{{ route('citas.index') }}" class="btn btn-primary">Gestionar Citas</a>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <h5>Registrar Cita Presencial</h5>
-                                        <p>Agenda una cita directamente para un estudiante en ventanilla.</p>
-                                        <a href="{{ route('citas.create') }}" class="btn btn-outline-primary">Nueva Cita</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    .dashboard-welcome {
+        background: linear-gradient(120deg, #153d70, #2867a8);
+        border-radius: 18px;
+        padding: 35px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 25px rgba(21, 61, 112, .15);
+    }
 
-            @elseif(Auth::user()->role === 'admin')
-                {{-- PANEL DEL ADMINISTRADOR DEL SISTEMA --}}
-                <div class="card shadow-sm">
-                    <div class="card-header bg-dark text-white">
-                        <h4 class="mb-0">Panel de Administración del Sistema</h4>
-                    </div>
-                    <div class="card-body">
-                        <h5>Bienvenido(a), {{ Auth::user()->name }}</h5>
-                        <p>Control global de usuarios, roles y supervisión del Servicio Médico Primario UNA Puno.</p>
-                        <hr>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <h5>Supervisión de Citas</h5>
-                                        <p>Consulta todas las citas registradas en el sistema.</p>
-                                        <a href="{{ route('citas.index') }}" class="btn btn-dark">Ver Todas las Citas</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    .dashboard-welcome h2 {
+        font-size: 27px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-welcome p {
+        color: #dceaff;
+        font-size: 14px;
+        margin-bottom: 0;
+        line-height: 1.7;
+    }
+
+    .welcome-label {
+        display: inline-block;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 20px;
+        padding: 6px 13px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .dashboard-section-title {
+        color: #193b64;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .dashboard-card {
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 15px;
+        padding: 25px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(20,45,90,.04);
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(20,45,90,.09);
+    }
+
+    .dashboard-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf2fc;
+        color: #205b96;
+        border-radius: 13px;
+        font-size: 25px;
+        margin-bottom: 18px;
+    }
+
+    .dashboard-card h5 {
+        color: #193b64;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-card p {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.7;
+        min-height: 44px;
+    }
+
+    .dashboard-btn {
+        display: inline-block;
+        background: #2365ae;
+        color: white;
+        padding: 10px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .dashboard-btn:hover {
+        background: #174c88;
+        color: white;
+    }
+
+    .dashboard-btn-outline {
+        background: white;
+        color: #2365ae;
+        border: 1px solid #2365ae;
+    }
+
+    .dashboard-btn-outline:hover {
+        background: #edf5ff;
+        color: #174c88;
+    }
+
+    .dashboard-footer {
+        margin-top: 30px;
+        padding: 17px;
+        text-align: center;
+        color: #8492a6;
+        font-size: 12px;
+    }
+
+    @media(max-width: 576px) {
+        .dashboard-welcome {
+            padding: 25px;
+        }
+
+        .dashboard-welcome h2 {
+            font-size: 22px;
+        }
+
+        .dashboard-card p {
+            min-height: auto;
+        }
+    }
+</style>
+
+@php
+    $usuario = Auth::user();
+    $rol = $usuario->role ?? 'estudiante';
+@endphp
+
+<div class="dashboard-page">
+    <div class="dashboard-container">
+
+        {{-- BIENVENIDA --}}
+        <div class="dashboard-welcome">
+
+            @if($rol === 'estudiante')
+
+                <span class="welcome-label">PORTAL DEL ESTUDIANTE</span>
+                <h2>¡Bienvenido, {{ $usuario->name }}!</h2>
+                <p>
+                    Desde este espacio puedes solicitar atención médica
+                    y consultar el estado de tus citas en el Servicio
+                    Médico Primario de la Universidad Nacional del Altiplano.
+                </p>
+
+            @elseif($rol === 'medico')
+
+                <span class="welcome-label">PORTAL DEL PERSONAL MÉDICO</span>
+                <h2>Bienvenido(a), Dr(a). {{ $usuario->name }}</h2>
+                <p>
+                    Administra tu agenda de pacientes y consulta las citas
+                    programadas para brindar una atención médica organizada.
+                </p>
+
+            @elseif($rol === 'administrativo')
+
+                <span class="welcome-label">PORTAL ADMINISTRATIVO</span>
+                <h2>¡Bienvenido(a), {{ $usuario->name }}!</h2>
+                <p>
+                    Gestiona las solicitudes, confirma las citas y organiza
+                    la programación de atención médica del servicio.
+                </p>
+
+            @elseif($rol === 'admin')
+
+                <span class="welcome-label">ADMINISTRACIÓN DEL SISTEMA</span>
+                <h2>¡Bienvenido(a), {{ $usuario->name }}!</h2>
+                <p>
+                    Accede a la supervisión general de las citas y
+                    las operaciones del Servicio Médico Primario UNA Puno.
+                </p>
+
             @endif
 
         </div>
+
+        {{-- ACCESOS DEL ESTUDIANTE --}}
+        @if($rol === 'estudiante')
+
+            <h4 class="dashboard-section-title">
+                Servicios disponibles
+            </h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">📅</div>
+
+                        <h5>Solicitar cita médica</h5>
+
+                        <p>
+                            Registra una nueva solicitud de atención
+                            seleccionando la especialidad, fecha y hora.
+                        </p>
+
+                        <a href="{{ route('citas.create') }}"
+                           class="dashboard-btn">
+                            Solicitar cita →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">📋</div>
+
+                        <h5>Mis solicitudes</h5>
+
+                        <p>
+                            Consulta tu historial y revisa el estado
+                            de las solicitudes de citas registradas.
+                        </p>
+
+                        <a href="{{ route('citas.index') }}"
+                           class="dashboard-btn dashboard-btn-outline">
+                            Ver solicitudes →
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        {{-- ACCESOS DEL MÉDICO --}}
+        @elseif($rol === 'medico')
+
+            <h4 class="dashboard-section-title">
+                Gestión de atención médica
+            </h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">🩺</div>
+
+                        <h5>Citas programadas</h5>
+
+                        <p>
+                            Consulta la agenda de pacientes y revisa
+                            las solicitudes de atención médica.
+                        </p>
+
+                        <a href="{{ route('citas.index') }}"
+                           class="dashboard-btn">
+                            Ver agenda de citas →
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        {{-- ACCESOS ADMINISTRATIVOS --}}
+        @elseif($rol === 'administrativo')
+
+            <h4 class="dashboard-section-title">
+                Herramientas administrativas
+            </h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">📊</div>
+
+                        <h5>Gestión general de citas</h5>
+
+                        <p>
+                            Visualiza las solicitudes y administra
+                            la programación de las citas médicas.
+                        </p>
+
+                        <a href="{{ route('citas.index') }}"
+                           class="dashboard-btn">
+                            Gestionar citas →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">➕</div>
+
+                        <h5>Registrar cita presencial</h5>
+
+                        <p>
+                            Registra una solicitud de atención médica
+                            directamente desde el área administrativa.
+                        </p>
+
+                        <a href="{{ route('citas.create') }}"
+                           class="dashboard-btn dashboard-btn-outline">
+                            Nueva cita →
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        {{-- ACCESOS DEL ADMINISTRADOR --}}
+        @elseif($rol === 'admin')
+
+            <h4 class="dashboard-section-title">
+                Administración y supervisión
+            </h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">📈</div>
+
+                        <h5>Supervisión de citas</h5>
+
+                        <p>
+                            Consulta las solicitudes registradas
+                            y supervisa el funcionamiento del módulo.
+                        </p>
+
+                        <a href="{{ route('citas.index') }}"
+                           class="dashboard-btn">
+                            Ver todas las citas →
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        @endif
+
+        <div class="dashboard-footer">
+            Servicio Médico Primario · Universidad Nacional del Altiplano
+        </div>
+
     </div>
 </div>
+
 @endsection
