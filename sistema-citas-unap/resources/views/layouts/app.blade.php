@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -170,6 +169,14 @@
                             </a>
                         </li>
 
+                        @if(Auth::user()->role === 'admin')
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('admin.usuarios.index') }}">
+                                    Usuarios
+                                </a>
+                            </li>
+                        @endif
+
                         <li class="nav-item dropdown">
 
                             <a id="navbarDropdown"
@@ -192,6 +199,12 @@
                                 </div>
 
                                 <div class="dropdown-divider"></div>
+
+                                @if(Auth::user()->role === 'admin')
+                                    <a class="dropdown-item" href="{{ route('admin.usuarios.index') }}">
+                                        Gestión de usuarios
+                                    </a>
+                                @endif
 
                                 <a class="dropdown-item"
                                    href="{{ route('logout') }}"

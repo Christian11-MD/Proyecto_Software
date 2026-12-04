@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -156,7 +155,6 @@
 <div class="dashboard-page">
     <div class="dashboard-container">
 
-        {{-- BIENVENIDA --}}
         <div class="dashboard-welcome">
 
             @if($rol === 'estudiante')
@@ -174,8 +172,9 @@
                 <span class="welcome-label">PORTAL DEL PERSONAL MÉDICO</span>
                 <h2>Bienvenido(a), Dr(a). {{ $usuario->name }}</h2>
                 <p>
-                    Administra tu agenda de pacientes y consulta las citas
-                    programadas para brindar una atención médica organizada.
+                    Administra tu agenda de pacientes, registra diagnósticos
+                    y consulta las citas programadas para brindar una atención
+                    médica organizada.
                 </p>
 
             @elseif($rol === 'administrativo')
@@ -192,15 +191,15 @@
                 <span class="welcome-label">ADMINISTRACIÓN DEL SISTEMA</span>
                 <h2>¡Bienvenido(a), {{ $usuario->name }}!</h2>
                 <p>
-                    Accede a la supervisión general de las citas y
-                    las operaciones del Servicio Médico Primario UNA Puno.
+                    Accede a la supervisión general de las citas, administra
+                    usuarios y roles y controla las operaciones del Servicio
+                    Médico Primario UNA Puno.
                 </p>
 
             @endif
 
         </div>
 
-        {{-- ACCESOS DEL ESTUDIANTE --}}
         @if($rol === 'estudiante')
 
             <h4 class="dashboard-section-title">
@@ -247,7 +246,6 @@
 
             </div>
 
-        {{-- ACCESOS DEL MÉDICO --}}
         @elseif($rol === 'medico')
 
             <h4 class="dashboard-section-title">
@@ -263,8 +261,8 @@
                         <h5>Citas programadas</h5>
 
                         <p>
-                            Consulta la agenda de pacientes y revisa
-                            las solicitudes de atención médica.
+                            Consulta la agenda de pacientes, atiende citas
+                            y registra diagnósticos y observaciones médicas.
                         </p>
 
                         <a href="{{ route('citas.index') }}"
@@ -276,7 +274,6 @@
 
             </div>
 
-        {{-- ACCESOS ADMINISTRATIVOS --}}
         @elseif($rol === 'administrativo')
 
             <h4 class="dashboard-section-title">
@@ -323,7 +320,6 @@
 
             </div>
 
-        {{-- ACCESOS DEL ADMINISTRADOR --}}
         @elseif($rol === 'admin')
 
             <h4 class="dashboard-section-title">
@@ -339,13 +335,31 @@
                         <h5>Supervisión de citas</h5>
 
                         <p>
-                            Consulta las solicitudes registradas
-                            y supervisa el funcionamiento del módulo.
+                            Consulta las solicitudes registradas, atiende
+                            citas y supervisa el funcionamiento del módulo.
                         </p>
 
                         <a href="{{ route('citas.index') }}"
                            class="dashboard-btn">
                             Ver todas las citas →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">👥</div>
+
+                        <h5>Gestión de usuarios y roles</h5>
+
+                        <p>
+                            Administra los usuarios registrados y asigna
+                            los roles de estudiante, médico o administrador.
+                        </p>
+
+                        <a href="{{ route('admin.usuarios.index') }}"
+                           class="dashboard-btn dashboard-btn-outline">
+                            Administrar usuarios →
                         </a>
                     </div>
                 </div>

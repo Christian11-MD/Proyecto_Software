@@ -193,6 +193,15 @@
         font-weight: 600;
     }
 
+    .detalle-bloque {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: #334155;
+        white-space: pre-line;
+    }
+
     @media(max-width: 768px) {
         .gestion-header {
             padding: 23px;
@@ -209,7 +218,7 @@
 </style>
 
 @php
-    $esEstudiante = Auth::user()->role === 'estudiante';
+    $esEstudiante = Auth::user()->role === 'estudiante' || !Auth::user()->role;
     $totalCitas = $citas->count();
     $pendientes = $citas->where('estado', 'pendiente')->count();
     $confirmadas = $citas->where('estado', 'confirmada')->count();
@@ -219,7 +228,6 @@
 <div class="gestion-page">
     <div class="gestion-container">
 
-        {{-- ENCABEZADO --}}
         <div class="gestion-header">
             <div class="d-flex flex-wrap justify-content-between align-items-center">
                 <div>
@@ -238,7 +246,6 @@
             </div>
         </div>
 
-        {{-- MENSAJES --}}
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show rounded-3">
                 {{ session('success') }}
@@ -253,7 +260,17 @@
             </div>
         @endif
 
-        {{-- TARJETAS RESUMEN --}}
+        @if($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show rounded-3">
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
         <div class="row g-3 mb-4">
 
             <div class="col-6 col-lg-3">
@@ -286,7 +303,6 @@
 
         </div>
 
-        {{-- TABLA DE CITAS --}}
         <div class="tabla-card">
 
             <div class="tabla-header">
@@ -295,7 +311,6 @@
                 </h5>
             </div>
 
-            {{-- FILTROS POR ESPECIALIDAD Y ESTADO --}}
             <div class="filtro-barra">
                 <form method="GET" action="{{ route('citas.index') }}" class="row g-2 align-items-center">
                     <div class="col-md-4">
@@ -425,7 +440,6 @@
 
                                     <td>
 
-                                        {{-- ACCIONES DEL ESTUDIANTE --}}
                                         @if($esEstudiante)
 
                                             @if($cita->estado === 'pendiente')
@@ -451,6 +465,15 @@
                                                     </button>
                                                 </form>
 
+                                            @elseif($cita->estado === 'atendida')
+
+                                                <button type="button"
+                                                        class="btn btn-outline-success btn-accion"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modalVerDiagnostico{{ $cita->id }}">
+                                                    Ver diagnóstico
+                                                </button>
+
                                             @else
 
                                                 <span class="text-muted small">
@@ -459,7 +482,6 @@
 
                                             @endif
 
-                                        {{-- ACCIONES DE OTROS ROLES --}}
                                         @else
 
                                             <div class="d-flex flex-wrap">
@@ -488,23 +510,12 @@
 
                                                 @if(in_array($cita->estado, ['pendiente', 'confirmada']))
 
-                                                    <form
-                                                        action="{{ route('citas.estado', $cita) }}"
-                                                        method="POST"
-                                                        class="d-inline"
-                                                    >
-                                                        @csrf
-                                                        @method('PATCH')
-
-                                                        <input type="hidden"
-                                                               name="estado"
-                                                               value="atendida">
-
-                                                        <button type="submit"
-                                                                class="btn btn-outline-success btn-accion">
-                                                            Atender
-                                                        </button>
-                                                    </form>
+                                                    <button type="button"
+                                                            class="btn btn-outline-success btn-accion"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#modalAtenderCita{{ $cita->id }}">
+                                                        Atender
+                                                    </button>
 
                                                     <form
                                                         action="{{ route('citas.estado', $cita) }}"
@@ -527,6 +538,17 @@
 
                                                 @endif
 
+                                                @if($cita->estado === 'atendida')
+
+                                                    <button type="button"
+                                                            class="btn btn-outline-secondary btn-accion"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#modalVerDiagnostico{{ $cita->id }}">
+                                                        Ver diagnóstico
+                                                    </button>
+
+                                                @endif
+
                                             </div>
 
                                         @endif
@@ -534,6 +556,106 @@
                                     </td>
 
                                 </tr>
+
+                                @if(!$esEstudiante && in_array($cita->estado, ['pendiente', 'confirmada']))
+                                    <div class="modal fade" id="modalAtenderCita{{ $cita->id }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow">
+                                                <form action="{{ route('citas.atender', $cita) }}" method="POST">
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title fw-bold text-primary">
+                                                            Registrar atención - Cita #{{ $cita->id }}
+                                                        </h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+
+                                                    <div class="modal-body">
+                                                        <p class="small text-muted mb-3">
+                                                            <strong>Paciente:</strong> {{ $cita->user->name ?? 'N/A' }} |
+                                                            <strong>Especialidad:</strong> {{ $cita->especialidad }}
+                                                        </p>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-semibold">Diagnóstico médico *</label>
+                                                            <textarea name="diagnostico"
+                                                                      rows="3"
+                                                                      class="form-control"
+                                                                      required
+                                                                      minlength="5"
+                                                                      placeholder="Ingrese el diagnóstico clínico del paciente...">{{ old('diagnostico') }}</textarea>
+                                                        </div>
+
+                                                        <div class="mb-2">
+                                                            <label class="form-label fw-semibold">Observaciones e indicaciones</label>
+                                                            <textarea name="observaciones"
+                                                                      rows="3"
+                                                                      class="form-control"
+                                                                      placeholder="Tratamiento, recomendaciones o seguimiento (opcional)...">{{ old('observaciones') }}</textarea>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
+                                                            Cerrar
+                                                        </button>
+                                                        <button type="submit" class="btn btn-success btn-sm">
+                                                            Guardar y marcar atendida
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if($cita->estado === 'atendida')
+                                    <div class="modal fade" id="modalVerDiagnostico{{ $cita->id }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title fw-bold text-success">
+                                                        Detalle médico - Cita #{{ $cita->id }}
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+
+                                                <div class="modal-body">
+                                                    <p class="small text-muted mb-3">
+                                                        <strong>Especialidad:</strong> {{ $cita->especialidad }} |
+                                                        <strong>Fecha:</strong> {{ \Carbon\Carbon::parse($cita->fecha)->format('d/m/Y') }}
+                                                        @if($cita->atendida_en)
+                                                            <br><strong>Atendida el:</strong> {{ $cita->atendida_en->format('d/m/Y H:i') }}
+                                                        @endif
+                                                    </p>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-semibold text-dark">Motivo de consulta</label>
+                                                        <div class="detalle-bloque">{{ $cita->motivo }}</div>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-semibold text-dark">Diagnóstico médico</label>
+                                                        <div class="detalle-bloque">{{ $cita->diagnostico ?? 'Sin diagnóstico registrado.' }}</div>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="form-label fw-semibold text-dark">Observaciones e indicaciones</label>
+                                                        <div class="detalle-bloque">{{ $cita->observaciones ?: 'Sin observaciones adicionales.' }}</div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                                                        Cerrar
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
 
                             @endforeach
 
@@ -547,7 +669,6 @@
 
         </div>
 
-        {{-- VOLVER AL PANEL --}}
         <div class="mt-4">
             <a href="{{ route('home') }}"
                class="btn btn-outline-secondary btn-volver">

@@ -50,18 +50,17 @@ class CitaController extends Controller
             'motivo.min'            => 'El motivo debe tener al menos 5 caracteres.',
         ]);
 
-        // Validación anti-cruce de horario en la misma fecha, hora y especialidad
-            $horarioOcupado = Cita::where('especialidad', $datos['especialidad'])
-                ->where('fecha', $datos['fecha'])
-                ->where('hora', $datos['hora'])
-                ->where('estado', '!=', 'cancelada')
-                ->exists();
+        $horarioOcupado = Cita::where('especialidad', $datos['especialidad'])
+            ->where('fecha', $datos['fecha'])
+            ->where('hora', $datos['hora'])
+            ->where('estado', '!=', 'cancelada')
+            ->exists();
 
-            if ($horarioOcupado) {
-                return back()
-                    ->withErrors(['hora' => 'Ese horario ya está reservado en ' . $datos['especialidad'] . '. Por favor elige otra hora.'])
-                    ->withInput();
-            }
+        if ($horarioOcupado) {
+            return back()
+                ->withErrors(['hora' => 'Ese horario ya está reservado en ' . $datos['especialidad'] . '. Por favor elige otra hora.'])
+                ->withInput();
+        }
 
         Cita::create([
             'user_id'      => $request->user()->id,
@@ -85,15 +84,48 @@ class CitaController extends Controller
 
         $usuario = auth()->user();
 
-        // Un estudiante solo puede cancelar sus propias citas pendientes
-        if ($usuario->role === 'estudiante') {
-            if ($cita->user_id !== $usuario->id || $request->estado !== 'cancelada') {
+        if ($usuario->role === 'estudiante' || !$usuario->role) {
+            if ($cita->user_id !== $usuario->id || $request->estado !== 'cancelada' || $cita->estado !== 'pendiente') {
                 abort(403, 'No tienes permisos para realizar esta acción.');
             }
+        }
+
+        if (in_array($cita->estado, ['atendida', 'cancelada'])) {
+            return back()->withErrors(['estado' => 'No se puede modificar una cita que ya fue ' . $cita->estado . '.']);
         }
 
         $cita->update(['estado' => $request->estado]);
 
         return back()->with('success', 'Estado de la cita actualizado a ' . strtoupper($request->estado) . '.');
+    }
+
+    public function atender(Request $request, Cita $cita)
+    {
+        $usuario = auth()->user();
+
+        if (!in_array($usuario->role, ['medico', 'admin'])) {
+            abort(403, 'Solo el personal médico o administrador puede registrar diagnósticos.');
+        }
+
+        if ($cita->estado === 'cancelada') {
+            return back()->withErrors(['diagnostico' => 'No se puede atender una cita cancelada.']);
+        }
+
+        $datos = $request->validate([
+            'diagnostico'   => ['required', 'string', 'min:5', 'max:2000'],
+            'observaciones' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'diagnostico.required' => 'El diagnóstico médico es obligatorio.',
+            'diagnostico.min'      => 'El diagnóstico debe tener al menos 5 caracteres.',
+        ]);
+
+        $cita->update([
+            'diagnostico'   => $datos['diagnostico'],
+            'observaciones' => $datos['observaciones'] ?? null,
+            'estado'        => 'atendida',
+            'atendida_en'   => now(),
+        ]);
+
+        return back()->with('success', 'Atención médica registrada y cita marcada como ATENDIDA.');
     }
 }
