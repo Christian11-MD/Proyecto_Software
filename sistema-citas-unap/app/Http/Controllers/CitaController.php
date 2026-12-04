@@ -7,21 +7,23 @@ use Illuminate\Http\Request;
 
 class CitaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $usuario = auth()->user();
 
-        if ($usuario->role === 'estudiante' || !$usuario->role) {
-            $citas = Cita::where('user_id', $usuario->id)
-                ->orderByDesc('fecha')
-                ->orderByDesc('hora')
-                ->get();
-        } else {
-            $citas = Cita::with('user')
-                ->orderBy('fecha')
-                ->orderBy('hora')
-                ->get();
-        }
+        $query = ($usuario->role === 'estudiante' || !$usuario->role)
+            ? Cita::where('user_id', $usuario->id)->orderByDesc('fecha')->orderByDesc('hora')
+            : Cita::with('user')->orderBy('fecha')->orderBy('hora');
+
+        $query->when($request->filled('especialidad'), function ($q) use ($request) {
+            $q->where('especialidad', $request->especialidad);
+        });
+
+        $query->when($request->filled('estado'), function ($q) use ($request) {
+            $q->where('estado', $request->estado);
+        });
+
+        $citas = $query->get();
 
         return view('citas.index', compact('citas'));
     }
@@ -49,17 +51,17 @@ class CitaController extends Controller
         ]);
 
         // Validación anti-cruce de horario en la misma fecha, hora y especialidad
-        $horarioOcupado = Cita::where('especialidad', $datos['especialidad'])
-            ->where('fecha', $datos['fecha'])
-            ->where('hora', $datos['hora'])
-            ->where('estado', '!=', 'cancelada')
-            ->exists();
+            $horarioOcupado = Cita::where('especialidad', $datos['especialidad'])
+                ->where('fecha', $datos['fecha'])
+                ->where('hora', $datos['hora'])
+                ->where('estado', '!=', 'cancelada')
+                ->exists();
 
-        if ($horarioOcupado) {
-            return back()
-                ->withErrors(['hora' => 'Ese horario ya está reservado en ' . $datos['especialidad'] . '. Por favor elige otra hora.'])
-                ->withInput();
-        }
+            if ($horarioOcupado) {
+                return back()
+                    ->withErrors(['hora' => 'Ese horario ya está reservado en ' . $datos['especialidad'] . '. Por favor elige otra hora.'])
+                    ->withInput();
+            }
 
         Cita::create([
             'user_id'      => $request->user()->id,

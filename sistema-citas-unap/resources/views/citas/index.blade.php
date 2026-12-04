@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -91,6 +90,12 @@
         color: #193b64;
         font-weight: 700;
         margin: 0;
+    }
+
+    .filtro-barra {
+        padding: 15px 25px;
+        background: #fafcff;
+        border-bottom: 1px solid #edf0f5;
     }
 
     .tabla-citas {
@@ -288,6 +293,42 @@
                 <h5>
                     {{ $esEstudiante ? 'Historial de mis solicitudes' : 'Registro general de citas' }}
                 </h5>
+            </div>
+
+            {{-- FILTROS POR ESPECIALIDAD Y ESTADO --}}
+            <div class="filtro-barra">
+                <form method="GET" action="{{ route('citas.index') }}" class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <select name="especialidad" class="form-select form-select-sm">
+                            <option value="">Todas las especialidades</option>
+                            @foreach(['Medicina General', 'Odontología', 'Psicología', 'Obstetricia'] as $esp)
+                                <option value="{{ $esp }}" {{ request('especialidad') === $esp ? 'selected' : '' }}>
+                                    {{ $esp }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <select name="estado" class="form-select form-select-sm">
+                            <option value="">Todos los estados</option>
+                            @foreach(['pendiente', 'confirmada', 'atendida', 'cancelada'] as $est)
+                                <option value="{{ $est }}" {{ request('estado') === $est ? 'selected' : '' }}>
+                                    {{ strtoupper($est) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            Filtrar
+                        </button>
+                        <a href="{{ route('citas.index') }}" class="btn btn-outline-secondary btn-sm">
+                            Limpiar
+                        </a>
+                    </div>
+                </form>
             </div>
 
             @if($citas->isEmpty())
