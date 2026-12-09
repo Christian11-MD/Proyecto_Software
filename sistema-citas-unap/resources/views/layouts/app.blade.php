@@ -168,6 +168,23 @@
                                 Citas médicas
                             </a>
                         </li>
+                        {{-- Módulo de pacientes --}}
+                        @if(in_array(Auth::user()->role, ['admin', 'medico']))
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('pacientes.index') }}">
+                                    Pacientes
+                                </a>
+                            </li>
+                        @endif
+
+                        {{-- Ficha personal del estudiante --}}
+                        @if(Auth::user()->role === 'estudiante')
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('pacientes.ficha.edit') }}">
+                                    Mi ficha
+                                </a>
+                            </li>
+                        @endif
 
                         @if(Auth::user()->role === 'admin')
                             <li class="nav-item">
