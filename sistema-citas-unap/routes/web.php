@@ -29,15 +29,25 @@ Route::middleware('auth')->group(function () {
     });
 
     // --- RUTAS DE PACIENTES 
-    
+
     Route::get('/mi-ficha', [PacienteController::class, 'editFicha'])->name('pacientes.ficha.edit');
     Route::put('/mi-ficha', [PacienteController::class, 'updateFicha'])->name('pacientes.ficha.update');
 
-    // Rutas protegidas (Búsqueda e Historial)
+    // Consulta de pacientes: médico, administrativo y administrador.
     Route::middleware('role:medico,administrativo,admin')->group(function () {
-        Route::get('/pacientes', [PacienteController::class, 'index'])->name('pacientes.index');
-        Route::get('/pacientes/{paciente}', [PacienteController::class, 'show'])->name('pacientes.show');
-        Route::get('/pacientes/{paciente}/editar', [PacienteController::class, 'editPaciente'])->name('pacientes.edit');
-        Route::put('/pacientes/{paciente}', [PacienteController::class, 'updatePaciente'])->name('pacientes.update');
+        Route::get('/pacientes', [PacienteController::class, 'index'])
+            ->name('pacientes.index');
+
+        Route::get('/pacientes/{paciente}', [PacienteController::class, 'show'])
+            ->name('pacientes.show');
+    });
+
+    // Edición administrativa: solo administrativo y administrador.
+    Route::middleware('role:administrativo,admin')->group(function () {
+        Route::get('/pacientes/{paciente}/editar', [PacienteController::class, 'editPaciente'])
+            ->name('pacientes.edit');
+
+        Route::put('/pacientes/{paciente}', [PacienteController::class, 'updatePaciente'])
+            ->name('pacientes.update');
     });
 });

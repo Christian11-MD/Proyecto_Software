@@ -15,6 +15,7 @@ class Cita extends Model
         'fecha',
         'hora',
         'motivo',
+        'prioridad',
         'diagnostico',
         'observaciones',
         'estado',

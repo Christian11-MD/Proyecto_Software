@@ -31,17 +31,31 @@ class PacienteController extends Controller
 
     public function show($id)
     {
-        $paciente = User::where('role', 'estudiante')
-            ->with(['citas' => function ($query) {
-                $query->orderBy('fecha', 'desc')->orderBy('hora', 'desc');
-            }])
-            ->findOrFail($id);
+        $esMedico = Auth::user()->role === 'medico';
 
-        return view('pacientes.show', compact('paciente'));
+        $consulta = User::where('role', 'estudiante');
+
+        // Solamente el médico recibe los datos clínicos.
+        if ($esMedico) {
+            $consulta->with([
+                'citas' => function ($query) {
+                    $query->orderBy('fecha', 'desc')
+                        ->orderBy('hora', 'desc');
+                }
+            ]);
+        }
+
+        $paciente = $consulta->findOrFail($id);
+
+        return view('pacientes.show', compact('paciente', 'esMedico'));
     }
 
     public function editPaciente($id)
     {
+        if (!in_array(Auth::user()->role, ['administrativo', 'admin'], true)) {
+            abort(403, 'No tienes permisos para editar los datos administrativos del paciente.');
+        }
+
         $paciente = User::where('role', 'estudiante')->findOrFail($id);
         $rutaGuardar = route('pacientes.update', $paciente->id);
 
@@ -50,6 +64,10 @@ class PacienteController extends Controller
 
     public function updatePaciente(Request $request, $id)
     {
+        if (!in_array(Auth::user()->role, ['administrativo', 'admin'], true)) {
+            abort(403, 'No tienes permisos para modificar los datos administrativos del paciente.');
+        }
+
         $paciente = User::where('role', 'estudiante')->findOrFail($id);
         $datos = $this->validarDatosFicha($request, $paciente->id);
         $paciente->update($datos);
@@ -61,14 +79,23 @@ class PacienteController extends Controller
     public function editFicha()
     {
         $paciente = Auth::user();
+
+        if ($paciente->role !== 'estudiante') {
+            abort(403, 'Solo los estudiantes pueden gestionar su ficha personal.');
+        }
+
         $rutaGuardar = route('pacientes.ficha.update');
 
         return view('pacientes.ficha', compact('paciente', 'rutaGuardar'));
     }
-
     public function updateFicha(Request $request)
     {
         $paciente = Auth::user();
+
+        if ($paciente->role !== 'estudiante') {
+            abort(403, 'Solo los estudiantes pueden gestionar su ficha personal.');
+        }
+
         $datos = $this->validarDatosFicha($request, $paciente->id);
         $paciente->update($datos);
 
