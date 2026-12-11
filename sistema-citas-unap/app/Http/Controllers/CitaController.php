@@ -48,12 +48,19 @@ class CitaController extends Controller
             }
         }
 
+        // --- FILTRO POR ESPECIALIDAD ---
         $query->when($request->filled('especialidad'), function ($q) use ($request) {
             $q->where('especialidad', $request->especialidad);
         });
 
+        // --- FILTRO POR ESTADO ---
         $query->when($request->filled('estado'), function ($q) use ($request) {
             $q->where('estado', $request->estado);
+        });
+
+        // --- NUEVO: FILTRO POR FECHA ---
+        $query->when($request->filled('fecha'), function ($q) use ($request) {
+            $q->whereDate('fecha', $request->fecha);
         });
 
         $citas = $query->get();
@@ -147,12 +154,6 @@ class CitaController extends Controller
 
     /**
      * Cambiar el estado de una cita.
-     *
-     * Estudiante: cancelar sus propias citas pendientes.
-     * Administrativo: confirmar o cancelar citas no urgentes.
-     * Médico: confirmar o cancelar citas.
-     *
-     * La atención médica se registra exclusivamente en atender().
      */
     public function cambiarEstado(Request $request, Cita $cita)
     {
