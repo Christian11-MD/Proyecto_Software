@@ -24,9 +24,9 @@ class HomeController extends Controller
             $data['citasConfirmadas'] = Cita::where('user_id', $user->id)->where('estado', 'confirmada')->count();
             $data['citasAtendidas'] = Cita::where('user_id', $user->id)->where('estado', 'atendida')->count();
         } elseif ($user->role === 'medico') {
-            $data['citasPendientes'] = Cita::where('medico_id', $user->id)->where('estado', 'pendiente')->count();
-            $data['citasConfirmadas'] = Cita::where('medico_id', $user->id)->where('estado', 'confirmada')->count();
-            $data['citasAtendidas'] = Cita::where('medico_id', $user->id)->where('estado', 'atendida')->count();
+            $data['citasPendientes'] = Cita::where('estado', 'pendiente')->count();
+            $data['citasConfirmadas'] = Cita::where('estado', 'confirmada')->count();
+            $data['citasAtendidas'] = Cita::where('estado', 'atendida')->count();
         } else {
             $data['citasPendientes'] = Cita::where('estado', 'pendiente')->count();
             $data['citasConfirmadas'] = Cita::where('estado', 'confirmada')->count();
