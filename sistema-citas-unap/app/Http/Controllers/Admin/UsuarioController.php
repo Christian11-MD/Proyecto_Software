@@ -32,7 +32,7 @@ class UsuarioController extends Controller
     public function actualizarRol(Request $request, User $usuario)
     {
         $datos = $request->validate([
-            'role' => ['required', 'in:estudiante,medico,admin'],
+            'role' => ['required', 'in:estudiante,administrativo,medico,admin'],
         ], [
             'role.required' => 'Selecciona un rol válido.',
             'role.in'       => 'El rol seleccionado no está permitido.',

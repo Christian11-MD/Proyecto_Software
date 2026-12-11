@@ -207,7 +207,7 @@
                                             @method('PATCH')
 
                                             <select name="role" class="form-select form-select-sm w-auto">
-                                                @foreach(['estudiante', 'medico', 'admin'] as $rolOpcion)
+                                                @foreach(['estudiante', 'administrativo', 'medico', 'admin'] as $rolOpcion)
                                                     <option value="{{ $rolOpcion }}" {{ $rolActual === $rolOpcion ? 'selected' : '' }}>
                                                         {{ strtoupper($rolOpcion) }}
                                                     </option>
