@@ -375,7 +375,7 @@
                 <div class="filtro-barra">
                     <form method="GET" action="{{ route('citas.index') }}" class="row g-2 align-items-center">
 
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <select name="especialidad" class="form-select form-select-sm">
                                 <option value="">Todas las especialidades</option>
 
@@ -387,7 +387,7 @@
                             </select>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <select name="estado" class="form-select form-select-sm">
                                 <option value="">Todos los estados</option>
 
@@ -399,7 +399,20 @@
                             </select>
                         </div>
 
-                        <div class="col-md-4 d-flex gap-2">
+                        <div class="col-md-3">
+    <label for="filtro_fecha" class="form-label small fw-semibold">
+        Fecha de cita
+    </label>
+
+    <input
+        type="date"
+        id="filtro_fecha"
+        name="fecha"
+        class="form-control form-control-sm"
+        value="{{ request('fecha') }}"
+    >
+</div>
+                        <div class="col-md-3 d-flex gap-2">
                             <button type="submit" class="btn btn-primary btn-sm">
                                 Filtrar
                             </button>
@@ -619,7 +632,7 @@
 
                                                     @endif
 
-                                                    @if(in_array($cita->estado, ['atendida', 'cancelada']))
+                                                    @if($cita->estado === 'cancelada')
                                                         <span class="text-muted small">
                                                             Sin acciones
                                                         </span>

@@ -145,6 +145,39 @@
             min-height: auto;
         }
     }
+    /* SPRINT 5: TARJETAS ESTADISTICAS */
+    .sprint5-stat-card {
+        background: #ffffff;
+        border: 1px solid #e7edf5;
+        border-radius: 15px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(20,45,90,.05);
+        transition: transform .2s ease;
+    }
+
+    .sprint5-stat-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .sprint5-stat-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 10px;
+    }
+
+    .sprint5-stat-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: #153d70;
+    }
+
+    .sprint5-stat-description {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 6px;
+    }
 </style>
 
 @php
@@ -200,6 +233,70 @@
 
         </div>
 
+        {{-- SPRINT 5: RESUMEN POR ROL --}}
+        @php
+            $estadisticas = $data ?? [];
+        @endphp
+
+        <h4 class="dashboard-section-title">
+            Resumen de actividad
+        </h4>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="sprint5-stat-card">
+                    <div class="sprint5-stat-label">Citas pendientes</div>
+                    <div class="sprint5-stat-value">
+                        {{ $estadisticas['citasPendientes'] ?? 0 }}
+                    </div>
+                    <div class="sprint5-stat-description">
+                        En espera de confirmación
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="sprint5-stat-card">
+                    <div class="sprint5-stat-label">Citas confirmadas</div>
+                    <div class="sprint5-stat-value">
+                        {{ $estadisticas['citasConfirmadas'] ?? 0 }}
+                    </div>
+                    <div class="sprint5-stat-description">
+                        Programadas para atención
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="sprint5-stat-card">
+                    <div class="sprint5-stat-label">Citas atendidas</div>
+                    <div class="sprint5-stat-value">
+                        {{ $estadisticas['citasAtendidas'] ?? 0 }}
+                    </div>
+                    <div class="sprint5-stat-description">
+                        Atenciones registradas
+                    </div>
+                </div>
+            </div>
+
+            @if(in_array($rol, ['admin', 'administrativo']))
+                <div class="col-6 col-lg-3">
+                    <div class="sprint5-stat-card">
+                        <div class="sprint5-stat-label">
+                            Total de pacientes
+                        </div>
+                        <div class="sprint5-stat-value">
+                            {{ $estadisticas['totalPacientes'] ?? 0 }}
+                        </div>
+                        <div class="sprint5-stat-description">
+                            Estudiantes registrados
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+        </div>
         @if($rol === 'estudiante')
 
             <h4 class="dashboard-section-title">
