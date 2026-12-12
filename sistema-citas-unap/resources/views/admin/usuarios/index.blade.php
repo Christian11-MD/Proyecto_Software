@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
 
@@ -149,7 +149,7 @@
                     <div class="col-md-4">
                         <select name="rol" class="form-select form-select-sm">
                             <option value="">Todos los roles</option>
-                            @foreach(['estudiante', 'medico', 'admin'] as $r)
+                            @foreach(['estudiante', 'administrativo', 'medico', 'admin'] as $r)
                                 <option value="{{ $r }}" {{ request('rol') === $r ? 'selected' : '' }}>
                                     {{ strtoupper($r) }}
                                 </option>
@@ -240,3 +240,4 @@
 </div>
 
 @endsection
+
