@@ -113,7 +113,7 @@
         <div class="container">
 
             <a class="marca-medica" href="{{ url('/') }}">
-                <div class="marca-icono">✚</div>
+                <div class="marca-icono" style="padding:0; overflow:hidden; background:transparent;"><img src="{{ asset('logo_servicio.jpg') }}" alt="Servicio Médico Primario" style="width:38px; height:38px; object-fit:cover; border-radius:10px; display:block;"></div>
 
                 <div class="marca-texto">
                     <strong>Servicio Médico Primario</strong>
@@ -255,5 +255,6 @@
 </div>
 </body>
 </html>
+
 
 

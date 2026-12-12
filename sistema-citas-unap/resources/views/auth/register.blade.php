@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('content')
@@ -103,7 +103,7 @@
     <div class="auth-card">
 
         <div class="auth-header">
-            <div style="font-size:35px; margin-bottom:10px;">✚</div>
+            <img src="{{ asset('logo_servicio.jpg') }}" alt="Servicio Médico Primario" style="width:64px; height:64px; object-fit:cover; border-radius:14px; margin:0 auto 10px; display:block; box-shadow:0 4px 12px rgba(0,0,0,0.12);">
             <h2>Crear una cuenta</h2>
             <p>Servicio Médico Primario - Universidad Nacional del Altiplano</p>
         </div>
@@ -218,3 +218,4 @@
 </div>
 
 @endsection
+
