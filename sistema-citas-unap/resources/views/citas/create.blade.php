@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
 
@@ -192,7 +192,9 @@
                                         'Medicina General',
                                         'Odontología',
                                         'Psicología',
-                                        'Obstetricia'
+                                        'Obstetricia',
+                                        'Nutrición',
+                                        'Enfermería'
                                     ] as $especialidad)
                                     <option value="{{ $especialidad }}" {{ old('especialidad') === $especialidad ? 'selected' : '' }}>
                                         {{ $especialidad }}

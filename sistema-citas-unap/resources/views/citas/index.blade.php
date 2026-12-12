@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
 
@@ -379,7 +379,7 @@
                             <select name="especialidad" class="form-select form-select-sm">
                                 <option value="">Todas las especialidades</option>
 
-                                @foreach(['Medicina General', 'Odontología', 'Psicología', 'Obstetricia'] as $esp)
+                                @foreach(['Medicina General', 'Psicología', 'Obstetricia', 'Nutrición', 'Odontología', 'Enfermería'] as $esp)
                                     <option value="{{ $esp }}" {{ request('especialidad') === $esp ? 'selected' : '' }}>
                                         {{ $esp }}
                                     </option>
