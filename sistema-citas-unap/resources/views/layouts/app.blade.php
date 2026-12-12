@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
@@ -103,6 +103,7 @@
             }
         }
     </style>
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo_servicio.jpg') }}">
 </head>
 
 <body>
@@ -254,3 +255,5 @@
 </div>
 </body>
 </html>
+
+

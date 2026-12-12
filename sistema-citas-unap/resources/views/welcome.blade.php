@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
@@ -333,6 +333,7 @@
             }
         }
     </style>
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo_servicio.jpg') }}">
 </head>
 <body>
 
@@ -460,3 +461,4 @@
     </main>
 </body>
 </html>
+
